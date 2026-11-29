@@ -4,6 +4,11 @@ Changelog
 unreleased
 **********
 
+Features:
+
+* Performance improvement to ``validate.FileSize`` (:pr:`433`).
+  Thanks :user:`uncle-lv` for the PR.
+
 Other changes:
 
 * Drop support for Python 3.10.
