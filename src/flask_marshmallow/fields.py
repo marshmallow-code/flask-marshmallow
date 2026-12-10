@@ -10,6 +10,7 @@ marshmallow library.
 
 from __future__ import annotations
 
+import io
 import re
 import typing
 from collections.abc import Sequence
@@ -29,6 +30,16 @@ __all__ = [
 
 
 _tpl_pattern = re.compile(r"\s*<\s*(\S*)\s*>\s*")
+
+
+def _is_empty_stream(stream: typing.IO[bytes]) -> bool:
+    if not stream.seekable():
+        return False
+    position = stream.tell()
+    stream.seek(0, io.SEEK_END)
+    is_empty = stream.tell() == 0
+    stream.seek(position)
+    return is_empty
 
 
 def _tpl(val: str) -> str | None:
@@ -233,6 +244,14 @@ class File(fields.Field):
         data: typing.Mapping[str, typing.Any] | None = None,
         **kwargs,
     ):
+        from werkzeug.datastructures import FileStorage
+
+        if self.allow_none:
+            if isinstance(value, str) and value == "":
+                value = None
+            elif isinstance(value, FileStorage) and not value.filename:
+                if _is_empty_stream(value.stream):
+                    value = None
         if isinstance(value, Sequence) and len(value) == 0:
             value = missing
         return super().deserialize(value, attr, data, **kwargs)
