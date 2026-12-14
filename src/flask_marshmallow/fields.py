@@ -138,10 +138,7 @@ class AbsoluteURLFor(URLFor):
         values: dict[str, typing.Any] | None = None,
         **kwargs,
     ):
-        if values:
-            values["_external"] = True
-        else:
-            values = {"_external": True}
+        values = {**(values or {}), "_external": True}
         URLFor.__init__(self, endpoint=endpoint, values=values, **kwargs)
 
 
