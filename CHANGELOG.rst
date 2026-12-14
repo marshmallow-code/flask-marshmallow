@@ -1,6 +1,14 @@
 Changelog
 =========
 
+Unreleased
+**********
+
+Bug fixes:
+
+* Avoid mutating the caller's ``values`` dictionary in ``AbsoluteURLFor``.
+
+
 1.6.0 (2026-11-29)
 ******************
 

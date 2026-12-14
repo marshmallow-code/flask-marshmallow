@@ -133,6 +133,18 @@ def test_absolute_url(ma, mockauthor):
     assert result == url_for("authors", _external=True)
 
 
+def test_absolute_url_does_not_change_shared_values(ma, mockauthor):
+    values = {"id": "<id>"}
+    relative = ma.URLFor("author", values=values)
+    absolute = ma.AbsoluteURLFor("author", values=values)
+
+    assert values == {"id": "<id>"}
+    assert relative.serialize("url", mockauthor) == url_for("author", id=mockauthor.id)
+    assert absolute.serialize("url", mockauthor) == url_for(
+        "author", id=mockauthor.id, _external=True
+    )
+
+
 def test_absolute_url_deserialization(ma):
     field = ma.AbsoluteURLFor("authors", allow_none=True)
     assert field.deserialize("foo") == "foo"
