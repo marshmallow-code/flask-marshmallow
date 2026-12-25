@@ -11,6 +11,11 @@ from werkzeug.routing import BuildError
 from flask_marshmallow.fields import _tpl
 
 
+class NonSeekableBytesIO(io.BytesIO):
+    def seekable(self) -> bool:
+        return False
+
+
 @pytest.mark.parametrize(
     "template", ["<id>", " <id>", "<id> ", "< id>", "<id  >", "< id >"]
 )
@@ -166,6 +171,39 @@ def test_file_field(ma, mockauthor):
 
     with pytest.raises(ValidationError, match="Not a valid file."):
         field.deserialize("123", mockauthor)
+
+
+def test_file_field_allow_none_empty_uploads(ma, mockauthor):
+    field = ma.File(allow_none=True)
+
+    assert field.deserialize(None, mockauthor) is None
+    assert field.deserialize("", mockauthor) is None
+    with pytest.raises(ValidationError, match="Not a valid file."):
+        field.deserialize("null", mockauthor)
+
+    empty_upload = FileStorage(io.BytesIO(b""), "")
+    assert field.deserialize(empty_upload, mockauthor) is None
+
+    named_empty_upload = FileStorage(io.BytesIO(b""), "empty.txt")
+    assert field.deserialize(named_empty_upload, mockauthor) is named_empty_upload
+
+    upload = FileStorage(io.BytesIO(b"test"), "test.jpg")
+    assert field.deserialize(upload, mockauthor) is upload
+
+    unnamed_upload = FileStorage(io.BytesIO(b"test"), "")
+    unnamed_upload.stream.seek(2)
+    assert field.deserialize(unnamed_upload, mockauthor) is unnamed_upload
+    assert unnamed_upload.stream.tell() == 2
+
+    nonseekable_upload = FileStorage(NonSeekableBytesIO(b""), "")
+    assert field.deserialize(nonseekable_upload, mockauthor) is nonseekable_upload
+
+
+def test_file_field_allow_none_empty_sequences_are_missing(ma, mockauthor):
+    field = ma.File(allow_none=True)
+
+    assert field.deserialize([], mockauthor) is missing
+    assert field.deserialize((), mockauthor) is missing
 
 
 def test_config_field(ma, app, mockauthor):

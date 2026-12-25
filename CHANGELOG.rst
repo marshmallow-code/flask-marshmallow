@@ -9,6 +9,11 @@ Features:
 * Performance improvement to ``validate.FileSize`` (:pr:`433`).
   Thanks :user:`uncle-lv` for the PR.
 
+Bug fixes:
+
+* Treat empty uploads as ``None`` when ``File(allow_none=True)``
+  (:issue:`319`).
+
 Other changes:
 
 * Drop support for Python 3.10.
